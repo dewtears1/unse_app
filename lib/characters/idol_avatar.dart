@@ -229,7 +229,8 @@ class IdolPainter extends CustomPainter {
     // 팔
     final arms = _armAngles(pose, T);
     final left = _arm(canvas, -1, arms.$1);
-    final right = _arm(canvas, 1, arms.$2);
+    // 생각 중일 땐 오른손을 뺨에 대므로 머리를 그린 뒤에 그려요.
+    final right = pose == _Pose.think ? Offset.zero : _arm(canvas, 1, arms.$2);
 
     if (pose == _Pose.comfort) {
       final mid = Offset((left.dx + right.dx) / 2, (left.dy + right.dy) / 2 - 2);
@@ -255,6 +256,7 @@ class IdolPainter extends CustomPainter {
     _hairFront(canvas, T);
     if (c.isMale) _gatHat(canvas, T);
     canvas.restore();
+    if (pose == _Pose.think) _arm(canvas, 1, arms.$2);
 
     canvas.restore();
 
@@ -284,7 +286,7 @@ class IdolPainter extends CustomPainter {
       _Pose.wave => (0.32, 2.2 + 0.38 * a * sin(T * 4)),
       _Pose.rest => (0.3 + 0.05 * sin(T), 0.3 + 0.05 * sin(T + 1.5)),
       _Pose.comfort => (-0.62, -0.62 + 0.22 * max(0.0, sin(T * 3))),
-      _Pose.think => (0.3, -2.62),
+      _Pose.think => (0.3, -2.94),
     };
   }
 
@@ -730,8 +732,18 @@ class IdolPainter extends CustomPainter {
       }
     }
 
-    beads(const Offset(35.5, 25), const Offset(47, 52.5), 9);
-    beads(const Offset(64.5, 25), const Offset(53, 52.5), 9);
+    // 얼굴을 가리지 않도록 뺨 바깥으로 둘러 턱 아래에서 모이게
+    void curve(Offset a, Offset ctrl, Offset b, int n) {
+      for (var i = 0; i <= n; i++) {
+        final u = i / n;
+        final p = a * ((1 - u) * (1 - u)) + ctrl * (2 * (1 - u) * u) + b * (u * u);
+        canvas.drawCircle(p, 1.05, bead);
+        canvas.drawCircle(p.translate(-0.3, -0.3), 0.35, beadShine);
+      }
+    }
+
+    curve(const Offset(33.5, 25), const Offset(27.5, 47), const Offset(47.5, 53), 11);
+    curve(const Offset(66.5, 25), const Offset(72.5, 47), const Offset(52.5, 53), 11);
     final hang = Offset(50 + sin(swing) * 12, 52.5 + cos(swing) * 12);
     beads(const Offset(50, 52.5), hang, 5);
     _tassel(canvas, hang, sin(T) * 0.8, c.accent);
