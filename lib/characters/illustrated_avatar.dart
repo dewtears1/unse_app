@@ -80,16 +80,20 @@ class _IllustratedAvatarState extends State<IllustratedAvatar> with TickerProvid
               children: [
                 // 바닥 그림자
                 Positioned(
-                  left: w * 0.2,
-                  right: w * 0.2,
+                  left: w * 0.24,
+                  right: w * 0.24,
                   bottom: 0,
-                  height: h * 0.04,
+                  height: h * 0.045,
                   child: Transform.scale(
                     scale: (1 + m.dy / (h * 0.3)).clamp(0.55, 1.0).toDouble(),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(100),
-                        color: Colors.black.withValues(alpha: 0.12),
+                        shape: BoxShape.rectangle,
+                        borderRadius: const BorderRadius.all(Radius.elliptical(200, 40)),
+                        gradient: RadialGradient(
+                          radius: 0.6,
+                          colors: [Colors.black.withValues(alpha: 0.16), Colors.black.withValues(alpha: 0)],
+                        ),
                       ),
                     ),
                   ),
