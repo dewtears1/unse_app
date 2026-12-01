@@ -282,7 +282,7 @@ class IdolPainter extends CustomPainter {
   (double, double) _armAngles(_Pose pose, double T) {
     final a = _amp;
     return switch (pose) {
-      _Pose.cheer => (2.45 + 0.3 * a * sin(T * 4 + 1), 2.45 + 0.3 * a * sin(T * 4)),
+      _Pose.cheer => (1.95 + 0.35 * a * sin(T * 4 + 1), 1.95 + 0.35 * a * sin(T * 4)),
       _Pose.wave => (0.32, 2.2 + 0.38 * a * sin(T * 4)),
       _Pose.rest => (0.3 + 0.05 * sin(T), 0.3 + 0.05 * sin(T + 1.5)),
       _Pose.comfort => (-0.62, -0.62 + 0.22 * max(0.0, sin(T * 3))),
