@@ -1,0 +1,24 @@
+name: unse_app
+description: 콩별이와 함께 보는 오늘의 운세 (사주 · MBTI · 혈액형 · 별자리)
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.7.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.3.0
+  flutter_secure_storage: ^11.2.0
+  flutter_local_notifications: ^23.0.4
+  timezone: any   # flutter_local_notifications가 요구하는 버전으로 자동 맞춤
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
