@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unse_app/services/claude_service.dart';
 import 'package:unse_app/services/saju.dart';
 import 'package:unse_app/services/zodiac.dart';
+import 'package:unse_app/utils/josa.dart';
 
 void main() {
   test('사주 4기둥 (1995-03-15 07시)', () {
@@ -25,8 +25,8 @@ void main() {
     expect(zodiacOf(DateTime(2000, 12, 25)).name, '염소자리');
   });
 
-  test('코드블록이 붙은 응답에서도 JSON 추출', () {
-    final j = extractJson('```json\n{"summary": "좋은 날", "mood": "great"}\n```');
-    expect(j['summary'], '좋은 날');
+  test('조사', () {
+    expect(josa('초록', '을', '를'), '초록을');
+    expect(josa('황토', '을', '를'), '황토를');
   });
 }

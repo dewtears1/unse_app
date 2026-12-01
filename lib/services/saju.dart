@@ -82,3 +82,18 @@ String dayMaster(DateTime birth) {
 /// 예: "병오(丙午)년 기해(己亥)월 기유(己酉)일"
 String todayGanji(DateTime d) =>
     '${yearPillar(d).label}년 ${monthPillar(d).label}월 ${dayPillar(d).label}일';
+
+String stemKo(int s) => _stemsKo[s];
+String stemHanja(int s) => _stems[s];
+String branchKo(int b) => _branchesKo[b];
+String branchHanja(int b) => _branches[b];
+
+/// 천간 오행: 0목 1화 2토 3금 4수
+int stemElement(int s) => s ~/ 2;
+
+/// 지지 오행
+const _branchElements = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+int branchElement(int b) => _branchElements[b];
+
+/// 지지 음양: 0 양, 1 음 (子양 丑음 寅양 卯음 ...)
+int branchPolarity(int b) => b % 2;

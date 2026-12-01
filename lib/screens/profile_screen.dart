@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../characters/idol_avatar.dart';
+import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
 import '../models/profile.dart';
-import '../services/zodiac.dart';
 import '../services/storage.dart';
-import '../widgets/fortune_buddy.dart';
+import '../services/zodiac.dart';
+import '../theme/decor.dart';
+import '../theme/hanok_theme.dart';
 import 'home_screen.dart';
 
 const _mbtiTypes = [
@@ -13,7 +16,7 @@ const _mbtiTypes = [
 ];
 const _bloodTypes = ['A', 'B', 'O', 'AB'];
 
-/// 내 정보 입력·수정 화면. 처음 실행할 때와 설정에서 수정할 때 같이 씁니다.
+/// 내 정보 입력·수정 화면. 성별과 MBTI를 고르면 함께할 캐릭터가 바로 나타나요.
 class ProfileScreen extends StatefulWidget {
   final Storage storage;
   final bool isFirstRun;
@@ -25,6 +28,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final _nickname = TextEditingController();
+  Gender? _gender;
   DateTime? _birthDate;
   TimeOfDay? _birthTime;
   bool _timeUnknown = false;
@@ -37,13 +41,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final p = widget.storage.profile;
     if (p != null) {
       _nickname.text = p.nickname;
+      _gender = p.gender;
       _birthDate = p.birthDate;
       _timeUnknown = p.birthHour == null;
-      if (p.birthHour != null) {
-        _birthTime = TimeOfDay(hour: p.birthHour!, minute: p.birthMinute ?? 0);
-      }
+      if (p.birthHour != null) _birthTime = TimeOfDay(hour: p.birthHour!, minute: p.birthMinute ?? 0);
       _mbti = p.mbti;
       _blood = p.bloodType;
+    } else {
+      // 예전 버전에서 입력한 정보가 있으면 미리 채워둡니다 (성별만 새로 고르면 돼요).
+      final j = widget.storage.legacyProfile;
+      if (j != null) {
+        try {
+          _nickname.text = j['nickname'] as String? ?? '';
+          _birthDate = DateTime.parse(j['birthDate'] as String);
+          final h = j['birthHour'] as int?;
+          _timeUnknown = h == null;
+          if (h != null) _birthTime = TimeOfDay(hour: h, minute: j['birthMinute'] as int? ?? 0);
+          _mbti = j['mbti'] as String?;
+          _blood = j['bloodType'] as String?;
+        } catch (_) {}
+      }
     }
   }
 
@@ -55,18 +72,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   bool get _valid =>
       _nickname.text.trim().isNotEmpty &&
+      _gender != null &&
       _birthDate != null &&
       (_timeUnknown || _birthTime != null) &&
       _mbti != null &&
       _blood != null;
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
     final d = await showDatePicker(
       context: context,
       initialDate: _birthDate ?? DateTime(1995, 1, 1),
       firstDate: DateTime(1920),
-      lastDate: now,
+      lastDate: DateTime.now(),
       initialDatePickerMode: DatePickerMode.year,
       helpText: '생년월일 (양력)',
     );
@@ -85,6 +102,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _save() async {
     final p = Profile(
       nickname: _nickname.text.trim(),
+      gender: _gender!,
       birthDate: DateTime(_birthDate!.year, _birthDate!.month, _birthDate!.day),
       birthHour: _timeUnknown ? null : _birthTime!.hour,
       birthMinute: _timeUnknown ? null : _birthTime!.minute,
@@ -94,9 +112,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await widget.storage.saveProfile(p);
     if (!mounted) return;
     if (widget.isFirstRun) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => HomeScreen(storage: widget.storage),
-      ));
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => HomeScreen(storage: widget.storage)));
     } else {
       Navigator.of(context).pop(true);
     }
@@ -104,108 +120,136 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final zodiac = _birthDate == null ? null : zodiacOf(_birthDate!);
+    final preview = (_gender != null && _mbti != null) ? characterFor(_mbti!, _gender!) : null;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.isFirstRun ? '반가워요!' : '내 정보 수정')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-        children: [
-          if (widget.isFirstRun) ...[
-            const Center(child: FortuneBuddy(mood: BuddyMood.great, size: 130)),
-            const SizedBox(height: 8),
-            const BuddySpeech(
-                text: '안녕하세요, 저는 콩별이예요! 몇 가지만 알려주시면 매일 운세와 응원을 전해드릴게요 ✨'),
-            const SizedBox(height: 24),
-          ],
-          _label('닉네임'),
-          TextField(
-            controller: _nickname,
-            maxLength: 12,
-            decoration: const InputDecoration(hintText: '콩별이가 부를 이름', counterText: ''),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 18),
-
-          _label('생년월일 (양력)'),
-          _PickerTile(
-            icon: Icons.cake_rounded,
-            text: _birthDate == null
-                ? '날짜 선택'
-                : '${_birthDate!.year}년 ${_birthDate!.month}월 ${_birthDate!.day}일',
-            onTap: _pickDate,
-          ),
-          if (zodiac != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8, left: 4),
-              child: Text('${zodiac.symbol} ${zodiac.name} · ${zodiac.house}',
-                  style: text.bodySmall?.copyWith(color: scheme.primary)),
-            ),
-          const SizedBox(height: 18),
-
-          _label('태어난 시간'),
-          _PickerTile(
-            icon: Icons.schedule_rounded,
-            text: _timeUnknown
-                ? '모름'
-                : _birthTime == null
-                    ? '시간 선택'
-                    : _birthTime!.format(context),
-            onTap: _timeUnknown ? null : _pickTime,
-          ),
-          CheckboxListTile(
-            value: _timeUnknown,
-            onChanged: (v) => setState(() => _timeUnknown = v ?? false),
-            title: const Text('태어난 시간을 몰라요'),
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
-          const SizedBox(height: 10),
-
-          _label('MBTI'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final m in _mbtiTypes)
-                ChoiceChip(
-                  label: Text(m),
-                  selected: _mbti == m,
-                  onSelected: (_) => setState(() => _mbti = m),
+    return HanjiBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(widget.isFirstRun ? '반가워요!' : '내 정보 수정'),
+          bottom: const PreferredSize(preferredSize: Size.fromHeight(10), child: DancheongBand()),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+          children: [
+            if (widget.isFirstRun) ...[
+              const HanjiCard(
+                child: Text(
+                  '성별과 MBTI를 고르면 32명의 도령·선녀 중 나와 꼭 맞는 캐릭터가 매일 운세를 전해드려요.',
+                  style: TextStyle(height: 1.6),
                 ),
+              ),
+              const SizedBox(height: 20),
             ],
-          ),
-          const SizedBox(height: 22),
+            const SectionTitle('닉네임'),
+            TextField(
+              controller: _nickname,
+              maxLength: 12,
+              decoration: const InputDecoration(hintText: '캐릭터가 불러줄 이름', counterText: ''),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 20),
 
-          _label('혈액형'),
-          SegmentedButton<String>(
-            segments: [
-              for (final b in _bloodTypes) ButtonSegment(value: b, label: Text('$b형')),
+            const SectionTitle('성별'),
+            SegmentedButton<Gender>(
+              segments: const [
+                ButtonSegment(value: Gender.male, label: Text('남자 · 도령')),
+                ButtonSegment(value: Gender.female, label: Text('여자 · 선녀')),
+              ],
+              selected: {if (_gender != null) _gender!},
+              emptySelectionAllowed: true,
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() => _gender = s.isEmpty ? null : s.first),
+            ),
+            const SizedBox(height: 20),
+
+            const SectionTitle('MBTI'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final m in _mbtiTypes)
+                  ChoiceChip(
+                    label: Text(m),
+                    selected: _mbti == m,
+                    onSelected: (_) => setState(() => _mbti = m),
+                  ),
+              ],
+            ),
+            if (preview != null) ...[
+              const SizedBox(height: 16),
+              SunMoonStage(
+                height: 210,
+                child: IdolAvatar(character: preview, mood: BuddyMood.great, size: 175),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: Text('${preview.title} ${preview.name}',
+                    style: const TextStyle(fontFamily: Hanok.serif, fontSize: 17, fontWeight: FontWeight.w700)),
+              ),
+              Center(
+                child: Text(preview.intro, style: const TextStyle(color: Hanok.muted, fontSize: 13)),
+              ),
             ],
-            selected: {if (_blood != null) _blood!},
-            emptySelectionAllowed: true,
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => _blood = s.isEmpty ? null : s.first),
-          ),
-          const SizedBox(height: 32),
+            const SizedBox(height: 22),
 
-          FilledButton(
-            onPressed: _valid ? _save : null,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: Text(widget.isFirstRun ? '시작하기' : '저장'),
-          ),
-        ],
+            const SectionTitle('생년월일 (양력)'),
+            _PickerTile(
+              icon: Icons.cake_rounded,
+              text: _birthDate == null
+                  ? '날짜 선택'
+                  : '${_birthDate!.year}년 ${_birthDate!.month}월 ${_birthDate!.day}일',
+              onTap: _pickDate,
+            ),
+            if (zodiac != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8, left: 4),
+                child: Text('${zodiac.symbol} ${zodiac.name} · ${zodiac.house}',
+                    style: const TextStyle(color: Hanok.yeonji, fontSize: 13)),
+              ),
+            const SizedBox(height: 20),
+
+            const SectionTitle('태어난 시간'),
+            _PickerTile(
+              icon: Icons.schedule_rounded,
+              text: _timeUnknown
+                  ? '모름'
+                  : _birthTime == null
+                      ? '시간 선택'
+                      : _birthTime!.format(context),
+              onTap: _timeUnknown ? null : _pickTime,
+            ),
+            CheckboxListTile(
+              value: _timeUnknown,
+              onChanged: (v) => setState(() => _timeUnknown = v ?? false),
+              title: const Text('태어난 시간을 몰라요'),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+            ),
+            const SizedBox(height: 12),
+
+            const SectionTitle('혈액형'),
+            SegmentedButton<String>(
+              segments: [for (final b in _bloodTypes) ButtonSegment(value: b, label: Text('$b형'))],
+              selected: {if (_blood != null) _blood!},
+              emptySelectionAllowed: true,
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() => _blood = s.isEmpty ? null : s.first),
+            ),
+            const SizedBox(height: 32),
+
+            FilledButton(
+              onPressed: _valid ? _save : null,
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+              child: Text(widget.isFirstRun ? '시작하기' : '저장'),
+            ),
+          ],
+        ),
       ),
     );
   }
-
-  Widget _label(String s) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 8),
-        child: Text(s, style: const TextStyle(fontWeight: FontWeight.w700)),
-      );
 }
 
 class _PickerTile extends StatelessWidget {
@@ -216,21 +260,23 @@ class _PickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final enabled = onTap != null;
     return Material(
-      color: scheme.surface,
-      borderRadius: BorderRadius.circular(14),
+      color: Hanok.paper,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(color: Hanok.geum.withValues(alpha: 0.45)),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(6),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Row(
             children: [
-              Icon(icon, color: onTap == null ? scheme.outline : scheme.primary),
+              Icon(icon, color: enabled ? Hanok.yeonji : Hanok.muted),
               const SizedBox(width: 12),
-              Text(text,
-                  style: TextStyle(color: onTap == null ? scheme.outline : null)),
+              Text(text, style: TextStyle(color: enabled ? Hanok.meok : Hanok.muted)),
             ],
           ),
         ),

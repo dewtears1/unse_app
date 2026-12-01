@@ -1,8 +1,11 @@
 import '../services/saju.dart';
 import '../services/zodiac.dart';
 
+enum Gender { male, female }
+
 class Profile {
   final String nickname;
+  final Gender gender;
   final DateTime birthDate; // 양력
   final int? birthHour; // null = 모름
   final int? birthMinute;
@@ -11,6 +14,7 @@ class Profile {
 
   const Profile({
     required this.nickname,
+    required this.gender,
     required this.birthDate,
     required this.birthHour,
     required this.birthMinute,
@@ -37,6 +41,7 @@ class Profile {
 
   Map<String, dynamic> toJson() => {
         'nickname': nickname,
+        'gender': gender.name,
         'birthDate': birthDate.toIso8601String(),
         'birthHour': birthHour,
         'birthMinute': birthMinute,
@@ -44,12 +49,18 @@ class Profile {
         'bloodType': bloodType,
       };
 
-  factory Profile.fromJson(Map<String, dynamic> j) => Profile(
-        nickname: j['nickname'] as String? ?? '',
-        birthDate: DateTime.parse(j['birthDate'] as String),
-        birthHour: j['birthHour'] as int?,
-        birthMinute: j['birthMinute'] as int?,
-        mbti: j['mbti'] as String,
-        bloodType: j['bloodType'] as String,
-      );
+  /// 예전 버전에서 저장한 프로필(성별 없음)은 null을 돌려줘 다시 입력받습니다.
+  static Profile? fromJson(Map<String, dynamic> j) {
+    final g = j['gender'] as String?;
+    if (g == null) return null;
+    return Profile(
+      nickname: j['nickname'] as String? ?? '',
+      gender: g == 'male' ? Gender.male : Gender.female,
+      birthDate: DateTime.parse(j['birthDate'] as String),
+      birthHour: j['birthHour'] as int?,
+      birthMinute: j['birthMinute'] as int?,
+      mbti: j['mbti'] as String,
+      bloodType: j['bloodType'] as String,
+    );
+  }
 }

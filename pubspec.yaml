@@ -1,7 +1,7 @@
 name: unse_app
-description: 콩별이와 함께 보는 오늘의 운세 (사주 · MBTI · 혈액형 · 별자리)
+description: 도령·선녀 캐릭터와 함께 보는 오늘의 운세 (사주 · MBTI · 혈액형 · 별자리)
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: '>=3.7.0 <4.0.0'
@@ -9,9 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.0
   shared_preferences: ^2.3.0
-  flutter_secure_storage: ^11.2.0
   flutter_local_notifications: ^23.0.4
   timezone: any   # flutter_local_notifications가 요구하는 버전으로 자동 맞춤
 
@@ -22,3 +20,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # 고운바탕·고운돋움 (SIL Open Font License) — 빌드할 때 tool/fetch_fonts.sh 로 받아옵니다.
+  fonts:
+    - family: GowunBatang
+      fonts:
+        - asset: assets/fonts/GowunBatang-Regular.ttf
+        - asset: assets/fonts/GowunBatang-Bold.ttf
+          weight: 700
+    - family: GowunDodum
+      fonts:
+        - asset: assets/fonts/GowunDodum-Regular.ttf

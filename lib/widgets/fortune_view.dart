@@ -1,91 +1,100 @@
 import 'package:flutter/material.dart';
 
 import '../models/fortune.dart';
+import '../theme/decor.dart';
+import '../theme/hanok_theme.dart';
 
-/// 운세 결과 전체(요약 → 분야별 운세 → 행동 가이드 → 한마디)를 보여줍니다.
+/// 운세 결과 (요약 → 분야별 운세 → 행동 가이드 → 한마디)
 class FortuneView extends StatelessWidget {
   final Fortune fortune;
   const FortuneView({super.key, required this.fortune});
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. 한 줄 요약
-        Card(
-          color: scheme.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('오늘의 한 줄 요약',
-                    style: text.labelLarge?.copyWith(color: scheme.onPrimaryContainer)),
-                const SizedBox(height: 6),
-                Text(fortune.summary,
-                    style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.45,
-                        color: scheme.onPrimaryContainer)),
+        // 한 줄 요약 — 족자 느낌
+        HanjiCard(
+          color: const Color(0xFFFFF7E8),
+          padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+          child: Column(
+            children: [
+              const Text('오늘의 한 줄',
+                  style: TextStyle(fontFamily: Hanok.serif, color: Hanok.yeonji, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Text(
+                fortune.summary,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontFamily: Hanok.serif, fontSize: 19, height: 1.5, fontWeight: FontWeight.w700, color: Hanok.meok),
+              ),
+              if (fortune.tenGod.isNotEmpty || fortune.luckyColor.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (fortune.tenGod.isNotEmpty) _Tag('오늘의 기운 · ${fortune.tenGod}'),
+                    if (fortune.luckyColor.isNotEmpty) _Tag('행운의 색 · ${fortune.luckyColor}'),
+                  ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
 
-        // 2. 분야별 운세
-        _Heading('오늘의 운세'),
+        const SectionTitle('오늘의 운세'),
         for (final sec in fortune.sections) ...[
           _SectionCard(section: sec),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
         ],
         const SizedBox(height: 14),
 
-        // 3. 행동 가이드
-        _Heading('오늘의 행동 가이드'),
+        const SectionTitle('오늘의 행동 가이드'),
         _ActionChecklist(actions: fortune.actions, date: fortune.date),
-        const SizedBox(height: 24),
+        const SizedBox(height: 26),
 
-        // 4. 한마디
-        _Heading('오늘의 한마디'),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-            child: Text(
-              '“${fortune.message}”',
-              textAlign: TextAlign.center,
-              style: text.titleMedium?.copyWith(height: 1.55, fontStyle: FontStyle.italic),
-            ),
+        const SectionTitle('오늘의 한마디'),
+        HanjiCard(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
+          child: Column(
+            children: [
+              Text(
+                fortune.message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: Hanok.serif, fontSize: 18, height: 1.6, color: Hanok.meok),
+              ),
+              const SizedBox(height: 14),
+              const Align(alignment: Alignment.centerRight, child: SealStamp('福', size: 28)),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         Text(
-          fortune.note.isNotEmpty
-              ? fortune.note
-              : '이 운세는 재미로 보는 콘텐츠예요. 가볍게 참고만 해주세요.',
+          fortune.note.isNotEmpty ? fortune.note : '이 운세는 재미로 보는 콘텐츠예요. 가볍게 참고만 해주세요.',
           textAlign: TextAlign.center,
-          style: text.bodySmall?.copyWith(color: scheme.outline),
+          style: const TextStyle(fontSize: 12.5, color: Hanok.muted, height: 1.5),
         ),
       ],
     );
   }
 }
 
-class _Heading extends StatelessWidget {
-  final String label;
-  const _Heading(this.label);
+class _Tag extends StatelessWidget {
+  final String text;
+  const _Tag(this.text);
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text(label,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800)),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          border: Border.all(color: Hanok.yeonji.withValues(alpha: 0.5)),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(text, style: const TextStyle(fontSize: 12.5, color: Hanok.yeonji, fontWeight: FontWeight.w600)),
       );
 }
 
@@ -95,46 +104,50 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(section.emoji, style: const TextStyle(fontSize: 20)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(section.title,
-                      style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                ),
-                Semantics(
-                  label: '5점 만점에 ${section.score}점',
-                  child: Row(
-                    children: [
-                      for (var i = 1; i <= 5; i++)
-                        Icon(
-                          i <= section.score ? Icons.star_rounded : Icons.star_outline_rounded,
-                          size: 18,
-                          color: const Color(0xFFFFB531),
+    return HanjiCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(section.emoji, style: const TextStyle(fontSize: 20)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(section.title,
+                    style: const TextStyle(fontFamily: Hanok.serif, fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
+              Semantics(
+                label: '5점 만점에 ${section.score}점',
+                child: Row(
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 3),
+                        child: Container(
+                          width: 11,
+                          height: 11,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i <= section.score ? Hanok.yeonji : Colors.transparent,
+                            border: Border.all(color: Hanok.yeonji.withValues(alpha: 0.6), width: 1.2),
+                          ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(section.text, style: text.bodyMedium?.copyWith(height: 1.6)),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(section.text, style: const TextStyle(fontSize: 15, height: 1.7)),
+        ],
       ),
     );
   }
 }
 
-/// 행동 가이드를 체크리스트로 보여줍니다. 체크는 화면에서만 유지돼요.
+/// 행동 가이드 체크리스트 (체크는 화면에서만 유지)
 class _ActionChecklist extends StatefulWidget {
   final List<String> actions;
   final String date;
@@ -157,36 +170,60 @@ class _ActionChecklistState extends State<_ActionChecklist> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final allDone = _done.isNotEmpty && _done.every((d) => d);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          children: [
-            for (var i = 0; i < widget.actions.length; i++)
-              CheckboxListTile(
-                value: _done[i],
-                onChanged: (v) => setState(() => _done[i] = v ?? false),
-                controlAffinity: ListTileControlAffinity.leading,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                title: Text(
-                  widget.actions[i],
-                  style: TextStyle(
-                    height: 1.5,
-                    decoration: _done[i] ? TextDecoration.lineThrough : null,
-                    color: _done[i] ? scheme.outline : null,
-                  ),
+    return HanjiCard(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      child: Column(
+        children: [
+          for (var i = 0; i < widget.actions.length; i++)
+            InkWell(
+              borderRadius: BorderRadius.circular(6),
+              onTap: () => setState(() => _done[i] = !_done[i]),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.only(top: 2),
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: _done[i] ? Hanok.yeonji : Colors.transparent,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: Hanok.yeonji, width: 1.4),
+                      ),
+                      child: _done[i]
+                          ? const Icon(Icons.check_rounded, size: 17, color: Colors.white)
+                          : Text('一二三四'[i % 4],
+                              style: const TextStyle(
+                                  fontFamily: Hanok.serif, fontSize: 12, color: Hanok.yeonji, height: 1)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        widget.actions[i],
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.6,
+                          decoration: _done[i] ? TextDecoration.lineThrough : null,
+                          color: _done[i] ? Hanok.muted : Hanok.meok,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            if (allDone)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: Text('오늘의 미션 완료! 정말 멋져요 🎉',
-                    style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
-              ),
-          ],
-        ),
+            ),
+          if (allDone)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Text('오늘의 미션 완료! 정말 멋져요 🎉',
+                  style: TextStyle(fontFamily: Hanok.serif, color: Hanok.yeonji, fontWeight: FontWeight.w700)),
+            ),
+        ],
       ),
     );
   }

@@ -3,3 +3,4 @@ build/
 android/
 .flutter-plugins*
 pubspec.lock
+assets/fonts/

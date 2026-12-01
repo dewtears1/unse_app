@@ -28,6 +28,8 @@ class Fortune {
   final BuddyMood mood;
   final String buddy;
   final String note;
+  final String tenGod; // 오늘의 십신 (예: 상관)
+  final String luckyColor; // 오늘의 행운 색
 
   const Fortune({
     required this.date,
@@ -39,6 +41,8 @@ class Fortune {
     required this.mood,
     required this.buddy,
     required this.note,
+    this.tenGod = '',
+    this.luckyColor = '',
   });
 
   static const _sectionMeta = [
@@ -65,6 +69,8 @@ class Fortune {
         'mood': mood.name,
         'buddy': buddy,
         'note': note,
+        'tenGod': tenGod,
+        'luckyColor': luckyColor,
       };
 
   factory Fortune.fromJson(Map<String, dynamic> j, {String? date}) {
@@ -83,6 +89,8 @@ class Fortune {
       mood: moodFromString(j['mood']?.toString()),
       buddy: (j['buddy'] ?? '').toString(),
       note: (j['note'] ?? '').toString(),
+      tenGod: (j['tenGod'] ?? '').toString(),
+      luckyColor: (j['luckyColor'] ?? '').toString(),
     );
   }
 }

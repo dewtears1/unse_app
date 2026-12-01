@@ -5,7 +5,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import 'prompts.dart';
 
 /// 매일 아침 "오늘의 운세" 알림. 알림을 누르면 앱이 열리고 그날 운세를 불러옵니다.
 class NotificationService {
@@ -17,7 +16,7 @@ class NotificationService {
   late final tz.Location _seoul;
 
   static const _lines = [
-    '오늘의 별빛이 도착했어요! 같이 확인해볼까요? ✨',
+    '오늘의 기운이 도착했어요! 같이 확인해볼까요? ✨',
     '좋은 아침이에요! 오늘 하루 힌트를 챙겨왔어요 🌟',
     '오늘은 어떤 하루일까요? 살짝 엿보러 가요 🔭',
     '오늘도 응원할 준비 완료! 운세 보러 와요 💫',
@@ -49,7 +48,7 @@ class NotificationService {
 
     await _plugin.zonedSchedule(
       id: _dailyId,
-      title: '$buddyName의 오늘의 운세',
+      title: '오늘의 운세가 도착했어요',
       body: _lines[Random().nextInt(_lines.length)],
       scheduledDate: next,
       notificationDetails: const NotificationDetails(

@@ -44,6 +44,6 @@ receivers = """
 if "ScheduledNotificationReceiver" not in m:
     m = m.replace("</application>", receivers.lstrip("\n").replace("        <receiver", "        <receiver", 1), 1)
 
-m = re.sub(r'android:label="[^"]*"', 'android:label="콩별이 운세"', m, count=1)
+m = re.sub(r'android:label="[^"]*"', 'android:label="오늘의 운세"', m, count=1)
 manifest.write_text(m)
 print("Android 설정 적용 완료")
