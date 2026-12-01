@@ -5,7 +5,9 @@
 - 여백을 잘라내고 높이 1200px 이하로 줄입니다.
 
 사용법: python3 tool/prepare_characters.py 입력.png male_enfp
-       → assets/characters/male_enfp.png
+       → assets/characters/male_enfp.webp
+       python3 tool/prepare_characters.py --batch 폴더
+       → 폴더 안의 male_enfp_m01.png 같은 파일을 모두 처리
 """
 import sys
 from pathlib import Path
@@ -59,16 +61,22 @@ def prepare(src: Path, name: str, out_dir: Path = Path("assets/characters"), tol
     pad = int(max(h, w) * 0.02)
     box = (max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, w), min(ys.max() + pad, h))
     out = out.crop(box)
-    if out.height > 1200:
-        out = out.resize((round(out.width * 1200 / out.height), 1200), Image.LANCZOS)
+    if out.height > 1100:
+        out = out.resize((round(out.width * 1100 / out.height), 1100), Image.LANCZOS)
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    dest = out_dir / f"{name}.png"
-    out.save(dest, optimize=True)
+    # WebP로 저장해 용량을 1/5 정도로 줄임 (416장이어도 앱 용량이 감당할 수준)
+    dest = out_dir / f"{name}.webp"
+    out.save(dest, "WEBP", quality=82, method=6)
     return dest
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--batch":
+        for f in sorted(Path(sys.argv[2]).iterdir()):
+            if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+                print(prepare(f, f.stem.lower()))
+        sys.exit(0)
     if len(sys.argv) < 3:
         print(__doc__)
         sys.exit(1)

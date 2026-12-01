@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../characters/character_art.dart';
 import '../characters/character_view.dart';
 import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
@@ -132,6 +133,32 @@ class _CharacterDetailState extends State<_CharacterDetail> {
                   ),
               ],
             ),
+            if (CharacterArt.monthlyOf(c).isNotEmpty) ...[
+              const SizedBox(height: 26),
+              const SectionTitle('월별 화보'),
+              GridView.count(
+                crossAxisCount: 3,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.7,
+                children: [
+                  for (final e in CharacterArt.monthlyOf(c).entries)
+                    HanjiCard(
+                      padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+                      child: Column(
+                        children: [
+                          Expanded(child: Image.asset(e.value, fit: BoxFit.contain)),
+                          const SizedBox(height: 4),
+                          Text('${e.key}월',
+                              style: const TextStyle(fontFamily: Hanok.serif, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
