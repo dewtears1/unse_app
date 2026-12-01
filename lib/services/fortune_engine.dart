@@ -42,11 +42,11 @@ class FortuneEngine {
       scores[k] = (scores[k]! + const [-1, 0, 0, 0, 1][rnd.nextInt(5)]).clamp(1, 5).toInt();
     }
     final avg = scores.values.reduce((a, b) => a + b) / scores.length;
-    final mood = avg >= 4.0
+    final mood = avg >= 4.2
         ? BuddyMood.great
-        : avg >= 3.4
+        : avg >= 3.6
             ? BuddyMood.good
-            : avg >= 2.8
+            : avg >= 3.2
                 ? BuddyMood.calm
                 : BuddyMood.care;
 
