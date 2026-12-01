@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../characters/idol_avatar.dart';
+import '../characters/character_view.dart';
 import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
 import '../services/storage.dart';
@@ -51,7 +51,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IdolAvatar(character: character, mood: BuddyMood.calm, size: 150),
+                      CharacterView(character: character, mood: BuddyMood.calm, size: 150),
                       const SizedBox(height: 12),
                       const Text('아직 기록이 없어요.\n오늘의 운세부터 차곡차곡 모아볼까요?', textAlign: TextAlign.center),
                     ],
@@ -135,7 +135,7 @@ class _HistoryDetail extends StatelessWidget {
           children: [
             SunMoonStage(
               height: 230,
-              child: IdolAvatar(character: character, mood: fortune.mood, size: 190),
+              child: CharacterView(character: character, mood: fortune.mood, size: 190),
             ),
             const SizedBox(height: 10),
             SpeechBubble(speaker: character.name, text: fortune.buddy),

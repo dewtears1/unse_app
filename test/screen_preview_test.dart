@@ -7,7 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:unse_app/characters/illustrated_avatar.dart';
+import 'package:unse_app/models/fortune.dart';
 import 'package:unse_app/models/profile.dart';
+import 'package:unse_app/theme/decor.dart';
 import 'package:unse_app/screens/gallery_screen.dart';
 import 'package:unse_app/screens/home_screen.dart';
 import 'package:unse_app/services/fortune_engine.dart';
@@ -51,6 +54,31 @@ void main() {
     });
   }
 
+  testWidgets('일러스트 캐릭터 미리보기', (tester) async {
+    if (!enabled) return;
+    final male = MemoryImage(File('test/fixtures/sample_male.png').readAsBytesSync());
+    final female = MemoryImage(File('test/fixtures/sample_female.png').readAsBytesSync());
+    Widget stage(ImageProvider img, BuddyMood mood, bool energetic) => Padding(
+          padding: const EdgeInsets.all(8),
+          child: SunMoonStage(
+            height: 360,
+            child: IllustratedAvatar(image: img, mood: mood, height: 320, energetic: energetic),
+          ),
+        );
+    await _shoot(
+      tester,
+      HanjiBackground(
+        child: ListView(children: [
+          stage(male, BuddyMood.great, true),
+          stage(female, BuddyMood.care, false),
+        ]),
+      ),
+      'build/previews/illustrated.png',
+      780,
+      precache: [male, female],
+    );
+  });
+
   testWidgets('도감 화면 미리보기', (tester) async {
     if (!enabled) return;
     await _shoot(tester, const GalleryScreen(), 'build/previews/gallery.png', 1500);
@@ -68,7 +96,8 @@ Future<void> _font(String family, List<String> files) async {
   await loader.load();
 }
 
-Future<void> _shoot(WidgetTester tester, Widget screen, String path, double height) async {
+Future<void> _shoot(WidgetTester tester, Widget screen, String path, double height,
+    {List<ImageProvider> precache = const []}) async {
   const width = 400.0;
   await tester.binding.setSurfaceSize(Size(width, height));
   tester.view.physicalSize = Size(width, height);
@@ -78,6 +107,14 @@ Future<void> _shoot(WidgetTester tester, Widget screen, String path, double heig
     key: key,
     child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildHanokTheme(), home: screen),
   ));
+  if (precache.isNotEmpty) {
+    final ctx = tester.element(find.byKey(key));
+    await tester.runAsync(() async {
+      for (final p in precache) {
+        await precacheImage(p, ctx);
+      }
+    });
+  }
   // 애니메이션·타이핑 효과가 충분히 진행되도록
   for (var i = 0; i < 30; i++) {
     await tester.pump(const Duration(milliseconds: 150));

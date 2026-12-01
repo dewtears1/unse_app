@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../characters/idol_avatar.dart';
+import '../characters/character_view.dart';
 import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
 import '../models/profile.dart';
@@ -61,7 +61,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                       padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
                       child: Column(
                         children: [
-                          Expanded(child: IdolAvatar(character: c, mood: BuddyMood.good, size: 140)),
+                          Expanded(child: CharacterView(character: c, mood: BuddyMood.good, size: 140)),
                           Text(c.name,
                               style: const TextStyle(fontFamily: Hanok.serif, fontWeight: FontWeight.w700, fontSize: 16)),
                           Text('${c.mbti} · ${c.title}', style: const TextStyle(fontSize: 12, color: Hanok.muted)),
@@ -110,7 +110,7 @@ class _CharacterDetailState extends State<_CharacterDetail> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
           children: [
-            SunMoonStage(height: 320, child: IdolAvatar(character: c, mood: _mood, size: 270)),
+            SunMoonStage(height: 380, child: CharacterView(character: c, mood: _mood, size: 340)),
             const SizedBox(height: 14),
             Center(
               child: Text('${c.title} ${c.name}',

@@ -20,6 +20,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/characters/
   # 고운바탕·고운돋움 (SIL Open Font License) — 빌드할 때 tool/fetch_fonts.sh 로 받아옵니다.
   fonts:
     - family: GowunBatang

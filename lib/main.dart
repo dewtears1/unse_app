@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'characters/character_art.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'services/notification_service.dart';
@@ -9,6 +10,7 @@ import 'theme/hanok_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final storage = await Storage.open();
+  await CharacterArt.load();
   await NotificationService.instance.init();
   runApp(UnseApp(storage: storage));
 }

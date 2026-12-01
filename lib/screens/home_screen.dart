@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../characters/idol_avatar.dart';
+import '../characters/character_view.dart';
 import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
 import '../services/fortune_engine.dart';
@@ -127,12 +127,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 12),
             SunMoonStage(
-              height: 300,
-              child: IdolAvatar(
+              height: 360,
+              child: CharacterView(
                 character: character,
                 mood: _today?.mood ?? BuddyMood.good,
                 thinking: _reading,
-                size: 250,
+                size: 320,
               ),
             ),
             const SizedBox(height: 10),
