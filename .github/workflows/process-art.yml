@@ -1,0 +1,45 @@
+name: Process character art
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'art_inbox/**'
+      - '!art_inbox/README.md'
+      - '!art_inbox/_check/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy scipy
+      - name: 배경 지우고 앱용으로 변환
+        run: python3 tool/process_inbox.py
+      - name: 저장소에 반영
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A assets/characters art_inbox
+          if git diff --cached --quiet; then
+            echo "바뀐 것 없음"
+            exit 0
+          fi
+          git commit -m "캐릭터 그림 $(cat art_inbox_result.txt)장 추가"
+          git push
+      - name: 새 APK 빌드 시작
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(cat art_inbox_result.txt)" != "0" ]; then
+            gh workflow run build-apk.yml --ref main
+          fi
