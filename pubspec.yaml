@@ -22,7 +22,7 @@ dev_dependencies:
 # 앱 아이콘 (빌드할 때 dart run flutter_launcher_icons 로 생성)
 flutter_launcher_icons:
   android: true
-  ios: true
+  ios: false   # iOS 프로젝트를 추가할 때 true 로
   remove_alpha_ios: true
   image_path: assets/icon/icon.png
   adaptive_icon_background: "#B23A2E"
