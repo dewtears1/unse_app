@@ -48,7 +48,7 @@ ThemeData buildHanokTheme() {
       scrolledUnderElevation: 0,
       elevation: 0,
       titleTextStyle: TextStyle(
-          fontFamily: Hanok.serif, fontSize: 21, fontWeight: FontWeight.w700, color: Hanok.meok),
+          fontFamily: Hanok.serif, fontFamilyFallback: Hanok.fallback, fontSize: 21, fontWeight: FontWeight.w700, color: Hanok.meok),
     ),
     cardTheme: CardThemeData(
       color: Hanok.paper,

@@ -234,6 +234,7 @@ class SealStamp extends StatelessWidget {
         child: Text(text,
             style: TextStyle(
                 fontFamily: Hanok.serif,
+                fontFamilyFallback: Hanok.fallback,
                 color: const Color(0xFFFFF4E6),
                 fontSize: size * 0.55,
                 fontWeight: FontWeight.w700,
