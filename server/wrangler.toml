@@ -1,6 +1,7 @@
 name = "kpop-unse-api"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = true
 
 [vars]

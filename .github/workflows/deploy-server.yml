@@ -81,11 +81,11 @@ jobs:
           {"deviceId":"$DEV","profile":{"nickname":"대권","gender":"male","saju":"연주 갑술, 월주 병자, 일주 경오, 시주 미상","mbti":"INTJ","bloodType":"A","zodiac":"염소자리","summary":"차분히 신뢰를 쌓는 날","tenGod":"편관","mood":"care","scores":"종합 3.4 / 재물 3.1 / 애정 3.6 / 건강 3.2","characterName":"서휘","characterTitle":"책사 도령","characterTone":"든든한 카리스마, 자신감 있는 말투"}}
           EOF
           echo "== /v1/fortune"
-          curl -sS --max-time 60 -X POST "$URL/v1/fortune" -H 'content-type: application/json' --data @body.json | tee fortune.json; echo
+          curl -sS -w "\n[HTTP %{http_code}]\n" --max-time 60 -X POST "$URL/v1/fortune" -H 'content-type: application/json' --data @body.json -o fortune.json || true; cat fortune.json; echo
           node -e "const j=JSON.parse(require('fs').readFileSync('fortune.json','utf8')); if(!j.fortune){console.error('no fortune', j); process.exit(1)}"
           echo "== /v1/ask"
           node -e "const b=JSON.parse(require('fs').readFileSync('body.json','utf8'));b.question='요즘 이직을 고민 중인데 지금 움직여도 될까요?';require('fs').writeFileSync('ask.json',JSON.stringify(b))"
-          curl -sS --max-time 60 -X POST "$URL/v1/ask" -H 'content-type: application/json' --data @ask.json | tee answer.json; echo
+          curl -sS --max-time 60 -X POST "$URL/v1/ask" -H 'content-type: application/json' --data @ask.json -o answer.json || true; cat answer.json; echo
           {
             echo '### Live AI output'; echo; echo "URL: $URL"; echo
             echo '```json'; node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync('fortune.json','utf8')),null,2))"; echo '```'
