@@ -13,6 +13,11 @@ permissions:
   contents: write
   actions: write
 
+# 여러 번 나눠 올려도 한 번에 하나씩 차례로 처리 (동시에 돌면 저장소 반영이 충돌함)
+concurrency:
+  group: process-art
+  cancel-in-progress: false
+
 jobs:
   process:
     runs-on: ubuntu-latest
@@ -34,6 +39,7 @@ jobs:
             exit 0
           fi
           git commit -m "캐릭터 그림 $(cat art_inbox_result.txt)장 추가"
+          git pull --rebase origin main
           git push
       - name: 새 APK 빌드 시작
         if: success()

@@ -70,6 +70,8 @@ jobs:
             git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" previews
           fi
 
+      # 최신 휴대폰용(arm64) APK를 따로 만들어 용량을 줄임 + 모든 기기용도 함께
+      - run: flutter build apk --release --split-per-abi
       - run: flutter build apk --release
 
       # 휴대폰에서 바로 받을 수 있도록 Release에 APK를 올립니다.
@@ -78,5 +80,9 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: 오늘의 운세 빌드 ${{ github.run_number }}
-          body: 휴대폰에서 아래 app-release.apk를 눌러 받은 뒤 설치하세요.
-          files: build/app/outputs/flutter-apk/app-release.apk
+          body: |
+            대부분의 휴대폰은 app-arm64-v8a-release.apk (용량이 작음)를 받아 설치하세요.
+            설치가 안 되면 app-release.apk (모든 기기용)를 받으세요.
+          files: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-release.apk
