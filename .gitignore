@@ -6,3 +6,5 @@ pubspec.lock
 assets/fonts/
 art_inbox_result.txt
 __pycache__/
+android/key.properties
+*.jks

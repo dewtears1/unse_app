@@ -241,24 +241,29 @@ class SealStamp extends StatelessWidget {
       );
 }
 
-/// 일월오봉도 무대 — 캐릭터 뒤 배경
+/// 일월오봉도 무대 — 캐릭터 뒤 배경. 아래쪽은 캐릭터가 설 수 있는 돌마당이에요.
 class SunMoonStage extends StatelessWidget {
-  final Widget child;
+  final Widget? child;
+  final List<Widget> children;
   final double height;
-  const SunMoonStage({super.key, required this.child, this.height = 280});
+  const SunMoonStage({super.key, this.child, this.children = const [], this.height = 280});
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          height: height,
-          decoration: BoxDecoration(
-            border: Border.all(color: Hanok.geum, width: 2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: CustomPaint(
-            painter: _SunMoonPainter(),
-            child: Align(alignment: const Alignment(0, 0.7), child: child),
+  Widget build(BuildContext context) => Container(
+        height: height,
+        decoration: BoxDecoration(
+          border: Border.all(color: Hanok.geum, width: 2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: Stack(
+            children: [
+              Positioned.fill(child: CustomPaint(painter: _SunMoonPainter())),
+              if (child != null)
+                Positioned(left: 0, right: 0, bottom: height * 0.04, child: Center(child: child)),
+              ...children,
+            ],
           ),
         ),
       );
@@ -305,18 +310,40 @@ class _SunMoonPainter extends CustomPainter {
     peak(w * 0.73, h * 0.36, w * 0.2, const Color(0xFF8DBBA6));
     peak(w * 0.08, h * 0.5, w * 0.16, const Color(0xFFA9CDB9));
     peak(w * 0.92, h * 0.5, w * 0.16, const Color(0xFFA9CDB9));
-    // 물결
+    // 물결 (봉우리 아래 멀리)
     final waveFill = Paint()..color = const Color(0xFF9CC3D4);
-    canvas.drawRect(Rect.fromLTRB(0, h * 0.84, w, h), waveFill);
+    canvas.drawRect(Rect.fromLTRB(0, h * 0.8, w, h * 0.86), waveFill);
     final wave = Paint()
       ..color = Colors.white.withValues(alpha: 0.75)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    for (var row = 0; row < 3; row++) {
-      final y = h * 0.87 + row * h * 0.045;
-      for (var x = -10.0 + row * 9; x < w + 20; x += 18) {
-        canvas.drawArc(Rect.fromCircle(center: Offset(x, y), radius: 7), pi, pi, false, wave);
-      }
+      ..strokeWidth = 1.2;
+    for (var x = -6.0; x < w + 12; x += 14) {
+      canvas.drawArc(Rect.fromCircle(center: Offset(x, h * 0.835), radius: 5), pi, pi, false, wave);
+    }
+    // 돌마당 (캐릭터가 서는 바닥)
+    final floor = Rect.fromLTRB(0, h * 0.86, w, h);
+    canvas.drawRect(
+      floor,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFE6D8BC), Color(0xFFD4C29E)],
+        ).createShader(floor),
+    );
+    final joint = Paint()
+      ..color = const Color(0xFFB9A57E).withValues(alpha: 0.7)
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset(0, h * 0.86), Offset(w, h * 0.86), joint..strokeWidth = 1.6);
+    joint.strokeWidth = 1;
+    for (final y in [0.905, 0.955]) {
+      canvas.drawLine(Offset(0, h * y), Offset(w, h * y), joint);
+    }
+    // 원근감 있는 세로 줄눈
+    for (var i = -6; i <= 6; i++) {
+      final topX = w / 2 + i * w * 0.09;
+      final botX = w / 2 + i * w * 0.15;
+      canvas.drawLine(Offset(topX, h * 0.86), Offset(botX, h), joint);
     }
   }
 

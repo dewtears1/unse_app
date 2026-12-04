@@ -9,7 +9,19 @@ from prepare_characters import prepare  # noqa: E402
 
 MBTI = "(?:[ei][ns][tf][jp])"
 PATTERN = re.compile(rf"^(male|female)_{MBTI}(?:_m(?:0[1-9]|1[0-2])|_(?:great|good|calm|care))?$")
+BG_PATTERN = re.compile(rf"^bg_(male|female)_{MBTI}$")
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def save_background(src, name):
+    """배경 그림은 배경을 지우지 않고, 폭 1080px 이하 WebP로만 줄여요."""
+    from PIL import Image
+    im = Image.open(src).convert("RGB")
+    if im.width > 1080:
+        im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
+    out = Path("assets/backgrounds")
+    out.mkdir(parents=True, exist_ok=True)
+    im.save(out / f"{name}.webp", "WEBP", quality=82, method=6)
 
 inbox = Path("art_inbox")
 check = inbox / "_check"
@@ -18,6 +30,16 @@ for f in sorted(inbox.iterdir()):
     if not f.is_file() or f.suffix.lower() not in EXTS:
         continue
     name = f.stem.strip().lower().replace(" ", "_").replace("-", "_")
+    if BG_PATTERN.match(name):
+        try:
+            save_background(f, name[3:])
+            f.unlink()
+            done.append(name)
+        except Exception as e:
+            check.mkdir(exist_ok=True)
+            shutil.move(str(f), check / f.name)
+            bad.append(f"{f.name} ({e})")
+        continue
     if not PATTERN.match(name):
         check.mkdir(exist_ok=True)
         shutil.move(str(f), check / f.name)

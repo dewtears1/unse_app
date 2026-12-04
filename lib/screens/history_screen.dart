@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../characters/character_stage.dart';
 import '../characters/character_view.dart';
 import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
@@ -133,10 +134,7 @@ class _HistoryDetail extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
           children: [
-            SunMoonStage(
-              height: 230,
-              child: CharacterView(character: character, mood: fortune.mood, size: 190),
-            ),
+            CharacterStage(character: character, mood: fortune.mood, height: 300),
             const SizedBox(height: 10),
             SpeechBubble(speaker: character.name, text: fortune.buddy),
             const SizedBox(height: 22),

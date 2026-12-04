@@ -22,7 +22,7 @@ class UnseApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '오늘의 운세',
+      title: 'K-pop idol 운세',
       debugShowCheckedModeBanner: false,
       theme: buildHanokTheme(),
       home: storage.profile == null

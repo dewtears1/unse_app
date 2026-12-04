@@ -47,6 +47,24 @@ jobs:
 
       - run: flutter pub get
 
+      - name: App icon
+        run: dart run flutter_launcher_icons
+
+      # 업로드 키로 서명 (GitHub Secrets 에 KEYSTORE_PASSWORD 가 있을 때만)
+      - name: Release signing
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_PASSWORD" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -in android_keys/upload-keystore.jks.enc \
+              -out android/app/upload-keystore.jks -pass env:KEYSTORE_PASSWORD
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=upload-keystore.jks\n' \
+              "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
+            echo "업로드 키로 서명합니다"
+          else
+            echo "::warning::KEYSTORE_PASSWORD 가 없어 디버그 키로 서명합니다 (스토어 업로드 불가)"
+          fi
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
@@ -80,7 +98,7 @@ jobs:
       - name: Build APKs
         run: |
           for i in 1 2 3; do
-            flutter build apk --release --split-per-abi && flutter build apk --release && exit 0
+            flutter build apk --release --split-per-abi && flutter build apk --release && flutter build appbundle --release && exit 0
             echo "빌드 실패, 60초 후 다시 시도 ($i/3)"; sleep 60
           done
           exit 1
@@ -90,10 +108,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: 오늘의 운세 빌드 ${{ github.run_number }}
+          name: K-pop idol 운세 빌드 ${{ github.run_number }}
           body: |
             대부분의 휴대폰은 app-arm64-v8a-release.apk (용량이 작음)를 받아 설치하세요.
             설치가 안 되면 app-release.apk (모든 기기용)를 받으세요.
+            app-release.aab 는 구글 플레이 업로드용이에요 (휴대폰에 설치하는 파일이 아님).
           files: |
             build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
             build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab

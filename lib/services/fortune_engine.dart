@@ -106,7 +106,9 @@ class FortuneEngine {
       actions: actions,
       message: pick(_message[mood]!),
       mood: mood,
-      buddy: pick(_buddy[mood]![extro ? 0 : 1]).replaceAll('{nick}', nick),
+      // T(사고형) 캐릭터는 그림 분위기처럼 든든하고 카리스마 있는 말투
+      buddy: pick(mbti.length == 4 && mbti[2] == 'T' ? _buddyStrong[mood]! : _buddy[mood]![extro ? 0 : 1])
+          .replaceAll('{nick}', nick),
       note: '오늘의 운세는 재미로 보는 콘텐츠예요. 좋은 말은 힘으로, 조심할 말은 작은 참고로만 가져가 주세요.',
       tenGod: tenGod,
       luckyColor: luckyColor,
@@ -460,5 +462,29 @@ const _buddy = {
       '조금 지쳐도 괜찮아요, {nick}님. 오늘은 나를 아껴주는 날이에요.',
       '{nick}님, 천천히 쉬어가도 돼요. 늘 잘하고 있어요.',
     ],
+  ],
+};
+
+/// 카리스마형(T) 캐릭터 말투 — 위로도 자신만만하고 든든하게
+const _buddyStrong = {
+  BuddyMood.great: [
+    '{nick}님, 오늘은 우리가 주인공이에요. 망설이지 말고 원하는 걸 가져가요.',
+    '역시 {nick}님. 오늘 같은 날은 거침없이 가도 돼요. 제가 앞장설게요.',
+    '{nick}님, 기운이 최고조예요. 오늘 무대는 {nick}님 거예요.',
+  ],
+  BuddyMood.good: [
+    '{nick}님, 흐름 좋아요. 계획대로만 가면 충분히 이겨요.',
+    '좋아요, {nick}님. 오늘은 한 수 앞을 보고 움직여 봐요.',
+    '{nick}님, 지금 페이스 딱 좋아요. 자신 있게 밀고 나가요.',
+  ],
+  BuddyMood.calm: [
+    '{nick}님, 잔잔한 날일수록 실력이 드러나요. 오늘은 차분하게 내공을 쌓아요.',
+    '무리할 필요 없어요, {nick}님. 오늘은 판을 읽는 날이에요.',
+    '{nick}님, 조용한 날엔 다음 한 수를 준비해 두면 돼요.',
+  ],
+  BuddyMood.care: [
+    '{nick}님, 괜찮아요. 오늘은 제가 지켜줄 테니 잠깐 쉬어가요.',
+    '흔들리는 날도 있어요, {nick}님. 그래도 결국 우리가 이겨요. 걱정 마요.',
+    '{nick}님, 오늘은 힘 빼도 돼요. 내일 다시 멋지게 돌아오면 되니까요.',
   ],
 };

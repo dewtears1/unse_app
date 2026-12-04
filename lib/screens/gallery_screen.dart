@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../characters/character_art.dart';
+import '../characters/character_stage.dart';
 import '../characters/character_view.dart';
 import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
@@ -111,7 +112,7 @@ class _CharacterDetailState extends State<_CharacterDetail> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
           children: [
-            SunMoonStage(height: 380, child: CharacterView(character: c, mood: _mood, size: 340)),
+            CharacterStage(character: c, mood: _mood, height: 420),
             const SizedBox(height: 14),
             Center(
               child: Text('${c.title} ${c.name}',

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../characters/character_view.dart';
+import '../characters/character_stage.dart';
 import '../characters/idol_roster.dart';
 import '../models/fortune.dart';
 import '../models/profile.dart';
@@ -179,10 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             if (preview != null) ...[
               const SizedBox(height: 16),
-              SunMoonStage(
-                height: 260,
-                child: CharacterView(character: preview, mood: BuddyMood.great, size: 230),
-              ),
+              CharacterStage(character: preview, mood: BuddyMood.great, height: 300),
               const SizedBox(height: 8),
               Center(
                 child: Text('${preview.title} ${preview.name}',
