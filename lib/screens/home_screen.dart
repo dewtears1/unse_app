@@ -45,7 +45,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // 다음 날 앱으로 돌아오면(알림을 눌렀을 때 포함) 새 운세를 만듭니다.
-    if (state == AppLifecycleState.resumed && dateKey(kstNow()) != _todayKey) _load();
+    if (state != AppLifecycleState.resumed) return;
+    if (dateKey(kstNow()) != _todayKey) {
+      _load();
+    } else {
+      setState(() {}); // 낮·밤이 바뀌었으면 배경도 바뀌도록
+    }
   }
 
   Future<void> _load() async {

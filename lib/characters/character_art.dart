@@ -35,19 +35,43 @@ class CharacterArt {
 
   static String _key(IdolCharacter c) => '${c.gender.name}_${c.mbti.toLowerCase()}';
 
-  /// 캐릭터별 배경 그림: assets/backgrounds/male_enfp.webp
-  static String? backgroundFor(IdolCharacter c) {
+  static String? _findBg(String stem) {
     for (final ext in const ['.webp', '.png', '.jpg']) {
-      final p = 'assets/backgrounds/${_key(c)}$ext';
+      final p = 'assets/backgrounds/$stem$ext';
       if (_backgrounds.contains(p)) return p;
     }
     return null;
   }
 
+  /// 낮(06~18시) / 밤 — 한국 시간 기준
+  static bool isDay(DateTime kst) => kst.hour >= 6 && kst.hour < 18;
+
+  /// 오늘 쓸 배경 그림.
+  /// 1순위: 성별·낮밤·운세 분위기별 배경 (male_day_great_1 ~ _4). 4장 중 날짜에 따라 하나를 골라요.
+  /// 2순위: 캐릭터 전용 배경 (male_enfp). 없으면 null → 기본 일월오봉도 무대.
+  static String? backgroundFor(IdolCharacter c, {BuddyMood mood = BuddyMood.good, DateTime? kst}) {
+    final now = kst ?? DateTime.now().toUtc().add(const Duration(hours: 9));
+    final time = isDay(now) ? 'day' : 'night';
+    final prefix = '${c.gender.name}_${time}_${mood.name}_';
+    final options = [
+      for (var i = 1; i <= 9; i++)
+        if (_findBg('$prefix$i') case final p?) p,
+    ];
+    if (options.isNotEmpty) {
+      final dayOfYear = now.difference(DateTime.utc(now.year)).inDays;
+      return options[dayOfYear % options.length];
+    }
+    return _findBg(_key(c));
+  }
+
+  static String _stem(String path) => path.split('/').last.split('.').first;
+
   /// 배경마다 캐릭터를 세울 위치. layout.json 에서 바꿀 수 있어요.
   /// ground: 발이 닿는 높이(0=위, 1=아래), x: 가로 위치(0=왼쪽, 1=오른쪽), scale: 무대 높이 대비 캐릭터 키
-  static StageLayout layoutFor(IdolCharacter c) {
-    final j = (_layouts[_key(c)] ?? _layouts['default']) as Map<String, dynamic>?;
+  static StageLayout layoutFor(IdolCharacter c, {String? background}) {
+    final j = ((background != null ? _layouts[_stem(background)] : null) ??
+        _layouts[_key(c)] ??
+        _layouts['default']) as Map<String, dynamic>?;
     double v(String k, double d) => (j?[k] as num?)?.toDouble() ?? d;
     return StageLayout(ground: v('ground', 0.95), x: v('x', 0.5), scale: v('scale', 0.86));
   }

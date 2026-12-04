@@ -9,7 +9,7 @@ from prepare_characters import prepare  # noqa: E402
 
 MBTI = "(?:[ei][ns][tf][jp])"
 PATTERN = re.compile(rf"^(male|female)_{MBTI}(?:_m(?:0[1-9]|1[0-2])|_(?:great|good|calm|care))?$")
-BG_PATTERN = re.compile(rf"^bg_(male|female)_{MBTI}$")
+BG_PATTERN = re.compile(rf"^bg_(?:(male|female)_{MBTI}|(male|female)_(day|night)_(great|good|calm|care)_[1-9])$")
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 
