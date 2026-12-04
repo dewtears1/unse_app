@@ -29,7 +29,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('기기 번호는 한 번 만들면 그대로', () async {
-    final api = PremiumApi(await SharedPreferences.getInstance(), transport: (_, __) async => (200, {}));
+    final api = PremiumApi(await SharedPreferences.getInstance(), transport: (_, __) async => (200, <String, dynamic>{}));
     final id = api.deviceId;
     expect(RegExp(r'^[A-Za-z0-9]{32}$').hasMatch(id), isTrue);
     expect(api.deviceId, id);
