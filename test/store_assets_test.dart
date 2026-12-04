@@ -28,6 +28,7 @@ void main() {
     if (!enabled) return;
     await _font('GowunBatang', ['assets/fonts/GowunBatang-Regular.ttf', 'assets/fonts/GowunBatang-Bold.ttf']);
     await _font('GowunDodum', ['assets/fonts/GowunDodum-Regular.ttf']);
+    await _font('NotoSerifCJK', ['/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc']);
     final root = Platform.environment['FLUTTER_ROOT'];
     if (root != null) {
       await _font('MaterialIcons', ['$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
@@ -74,7 +75,7 @@ void main() {
   testWidgets('스토어 스크린샷 3 — 운세 내용', (tester) async {
     if (!enabled) return;
     await home(tester, Gender.female, 'INFJ', '하은', 'shot3_fortune', '분야별 운세와\n오늘 바로 할 행동 4가지',
-        scrollTo: 640);
+        scrollTo: 700);
   });
 
   testWidgets('스토어 스크린샷 4 — 도감', (tester) async {

@@ -68,6 +68,9 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
+      - name: CJK font for previews
+        run: sudo apt-get install -y -qq fonts-noto-cjk >/dev/null && ls /usr/share/fonts/opentype/noto/ | head
+
       - name: Test (+ character previews)
         run: flutter test
         env:

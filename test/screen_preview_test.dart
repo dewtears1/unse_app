@@ -26,6 +26,7 @@ void main() {
     if (!enabled) return;
     await _font('GowunBatang', ['assets/fonts/GowunBatang-Regular.ttf', 'assets/fonts/GowunBatang-Bold.ttf']);
     await _font('GowunDodum', ['assets/fonts/GowunDodum-Regular.ttf']);
+    await _font('NotoSerifCJK', ['/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc']);
     final root = Platform.environment['FLUTTER_ROOT'];
     if (root != null) {
       await _font('MaterialIcons', ['$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);

@@ -15,6 +15,8 @@ class Hanok {
   static const muted = Color(0xFF8A7F6E); // 흐린 먹
 
   static const serif = 'GowunBatang';
+  /// 한자 등 고운 글꼴에 없는 글자는 기기 글꼴로 (미리보기 테스트에선 Noto CJK)
+  static const fallback = ['NotoSerifCJK'];
   static const sans = 'GowunDodum';
 }
 
@@ -28,7 +30,7 @@ ThemeData buildHanokTheme() {
     onSurface: Hanok.meok,
   );
   final base = ThemeData(colorScheme: scheme, fontFamily: Hanok.sans, useMaterial3: true);
-  final text = base.textTheme.apply(bodyColor: Hanok.meok, displayColor: Hanok.meok);
+  final text = base.textTheme.apply(bodyColor: Hanok.meok, displayColor: Hanok.meok, fontFamilyFallback: Hanok.fallback);
   TextStyle? serif(TextStyle? s) => s?.copyWith(fontFamily: Hanok.serif, fontWeight: FontWeight.w700);
 
   return base.copyWith(

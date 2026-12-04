@@ -98,6 +98,14 @@ class _Tag extends StatelessWidget {
       );
 }
 
+const _sectionIcons = {
+  'overall': Icons.wb_sunny_rounded,
+  'money': Icons.savings_rounded,
+  'relationship': Icons.favorite_rounded,
+  'work': Icons.menu_book_rounded,
+  'health': Icons.spa_rounded,
+};
+
 class _SectionCard extends StatelessWidget {
   final FortuneSection section;
   const _SectionCard({required this.section});
@@ -111,7 +119,12 @@ class _SectionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(section.emoji, style: const TextStyle(fontSize: 20)),
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(color: Hanok.yeonji.withValues(alpha: 0.12), shape: BoxShape.circle),
+                child: Icon(_sectionIcons[section.key] ?? Icons.auto_awesome_rounded, size: 17, color: Hanok.yeonji),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(section.title,
