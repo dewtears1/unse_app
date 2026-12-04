@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# 빌드가 겹치면 이전 것은 취소하고 최신 것만 진행
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
