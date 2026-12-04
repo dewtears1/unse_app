@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, premium]
     paths-ignore:
       - 'art_inbox/**'
       - 'docs/**'
@@ -13,7 +13,7 @@ permissions:
 
 # 빌드가 겹치면 이전 것은 취소하고 최신 것만 진행
 concurrency:
-  group: build-apk
+  group: build-apk-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -107,11 +107,30 @@ jobs:
           exit 1
 
       # 휴대폰에서 바로 받을 수 있도록 Release에 APK를 올립니다.
+      # main = 무료 버전(build-N) · premium = 유료 개발판(premium-build-N, 미리보기) · 태그 = 백업 릴리스
+      - name: Release name
+        id: rel
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+            echo "name=무료 버전 백업 ${{ github.ref_name }}" >> $GITHUB_OUTPUT
+            echo "pre=false" >> $GITHUB_OUTPUT
+          elif [ "${{ github.ref_name }}" = "main" ]; then
+            echo "tag=build-${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "name=K-pop idol 운세 빌드 ${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "pre=false" >> $GITHUB_OUTPUT
+          else
+            echo "tag=${{ github.ref_name }}-build-${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "name=[유료 개발판] ${{ github.ref_name }} 빌드 ${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "pre=true" >> $GITHUB_OUTPUT
+          fi
+
       - name: Publish APK to Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: K-pop idol 운세 빌드 ${{ github.run_number }}
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: ${{ steps.rel.outputs.name }}
+          prerelease: ${{ steps.rel.outputs.pre }}
           body: |
             대부분의 휴대폰은 app-arm64-v8a-release.apk (용량이 작음)를 받아 설치하세요.
             설치가 안 되면 app-release.apk (모든 기기용)를 받으세요.
