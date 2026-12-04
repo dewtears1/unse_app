@@ -1,0 +1,18 @@
+name = "kpop-unse-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+MODEL = "claude-haiku-5-5"
+PREMIUM_MODE = "open"     # 결제 연동 전 내부 테스트용. 출시 전 "play" 로 바꿈
+ASK_LIMIT = "3"
+DAILY_AI_CAP = "3000"
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kpop-unse-db"
+database_id = "__D1_ID__"   # 배포할 때 자동으로 채워짐

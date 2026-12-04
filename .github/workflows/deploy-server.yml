@@ -1,0 +1,93 @@
+name: deploy-server
+
+on:
+  push:
+    branches: [premium]
+    paths: ['server/**', '.github/workflows/deploy-server.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Logic tests
+        run: node --test test/*.test.js
+
+      - name: Check secrets
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ANTHROPIC_API_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::GitHub secret $v is missing"; exit 1; fi
+          done
+
+      - name: Find or create D1 database
+        run: |
+          set -e
+          npx --yes wrangler@4 d1 list --json > d1.json || { cat d1.json; exit 1; }
+          ID=$(node -e "const l=JSON.parse(require('fs').readFileSync('d1.json','utf8'));const d=l.find(x=>x.name==='kpop-unse-db');process.stdout.write(d?d.uuid:'')")
+          if [ -z "$ID" ]; then
+            npx wrangler@4 d1 create kpop-unse-db
+            npx wrangler@4 d1 list --json > d1.json
+            ID=$(node -e "const l=JSON.parse(require('fs').readFileSync('d1.json','utf8'));const d=l.find(x=>x.name==='kpop-unse-db');process.stdout.write(d?d.uuid:'')")
+          fi
+          [ -n "$ID" ] || { echo "::error::could not find D1 id"; exit 1; }
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+          grep database_id wrangler.toml
+
+      - name: Apply schema
+        run: npx wrangler@4 d1 execute kpop-unse-db --remote --file=schema.sql --yes
+
+      - name: Deploy worker
+        id: deploy
+        run: |
+          set -o pipefail
+          npx wrangler@4 deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Worker URL: $URL"
+
+      - name: Set Anthropic key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler@4 secret put ANTHROPIC_API_KEY
+
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -e
+          [ -n "$URL" ] || { echo "::error::no workers.dev URL"; exit 1; }
+          sleep 10
+          echo "== /health"; curl -sS --retry 5 --retry-all-errors "$URL/health"; echo
+          DEV="smoke_$(date +%s)_abcdefgh"
+          cat > body.json <<EOF
+          {"deviceId":"$DEV","profile":{"nickname":"대권","gender":"male","saju":"연주 갑술, 월주 병자, 일주 경오, 시주 미상","mbti":"INTJ","bloodType":"A","zodiac":"염소자리","summary":"차분히 신뢰를 쌓는 날","tenGod":"편관","mood":"care","scores":"종합 3.4 / 재물 3.1 / 애정 3.6 / 건강 3.2","characterName":"서휘","characterTitle":"책사 도령","characterTone":"든든한 카리스마, 자신감 있는 말투"}}
+          EOF
+          echo "== /v1/fortune"
+          curl -sS --max-time 60 -X POST "$URL/v1/fortune" -H 'content-type: application/json' --data @body.json | tee fortune.json; echo
+          node -e "const j=JSON.parse(require('fs').readFileSync('fortune.json','utf8')); if(!j.fortune){console.error('no fortune', j); process.exit(1)}"
+          echo "== /v1/ask"
+          node -e "const b=JSON.parse(require('fs').readFileSync('body.json','utf8'));b.question='요즘 이직을 고민 중인데 지금 움직여도 될까요?';require('fs').writeFileSync('ask.json',JSON.stringify(b))"
+          curl -sS --max-time 60 -X POST "$URL/v1/ask" -H 'content-type: application/json' --data @ask.json | tee answer.json; echo
+          {
+            echo '### Live AI output'; echo; echo "URL: $URL"; echo
+            echo '```json'; node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync('fortune.json','utf8')),null,2))"; echo '```'
+            echo '```json'; node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync('answer.json','utf8')),null,2))"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
