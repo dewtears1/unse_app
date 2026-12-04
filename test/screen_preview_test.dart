@@ -13,6 +13,8 @@ import 'package:unse_app/models/profile.dart';
 import 'package:unse_app/theme/decor.dart';
 import 'package:unse_app/screens/gallery_screen.dart';
 import 'package:unse_app/screens/home_screen.dart';
+import 'package:unse_app/screens/premium_screen.dart';
+import 'package:unse_app/services/premium_api.dart';
 import 'package:unse_app/services/fortune_engine.dart';
 import 'package:unse_app/services/storage.dart';
 import 'package:unse_app/theme/hanok_theme.dart';
@@ -83,6 +85,60 @@ void main() {
   testWidgets('도감 화면 미리보기', (tester) async {
     if (!enabled) return;
     await _shoot(tester, const GalleryScreen(), 'build/previews/gallery.png', 1500);
+  });
+  testWidgets('프리미엄 화면 미리보기', (tester) async {
+    if (!enabled) return;
+    final profile = Profile(
+      nickname: '대권',
+      gender: Gender.male,
+      birthDate: DateTime(1994, 12, 30),
+      birthHour: null,
+      birthMinute: null,
+      mbti: 'INTJ',
+      bloodType: 'A',
+    );
+    final f = FortuneEngine.generate(profile, kstNow());
+    SharedPreferences.setMockInitialValues({
+      'profile': jsonEncode(profile.toJson()),
+      'history_v2': jsonEncode([f.toJson()]),
+      'ask_log_v1': jsonEncode({
+        'date': dateKey(kstNow()),
+        'remaining': 2,
+        'items': [
+          {
+            'q': '요즘 이직을 고민 중인데 지금 움직여도 될까요?',
+            'a': '대권님, 오늘은 편관의 기운이라 서두르기보다 상황을 정확히 읽는 쪽이 INTJ 성향과 잘 맞아요. '
+                '원하는 조건과 시장 정보를 충분히 모은 뒤 움직이세요. 오늘은 관심 있는 회사 3곳을 메모해 두는 것부터!'
+          }
+        ],
+      }),
+    });
+    final storage = await Storage.open();
+    final prefs = await SharedPreferences.getInstance();
+    final api = PremiumApi(prefs, transport: (path, body) async => (200, {
+          'date': dateKey(kstNow()),
+          'fortune': {
+            'headline': '오늘은 차분히 쌓은 신뢰가 힘이 되는 날입니다',
+            'reading': '대권님은 일주 경오의 금(金) 기운을 지닌 분이라 원래 단단하고 원칙을 중시해요. 오늘 들어온 편관은 '
+                '쇠를 달구고 다듬는 역할에 가까워서, 급하게 밀어붙이기보다 완성도를 높일수록 큰 성과로 이어져요.',
+            'flow': {
+              'morning': '머릿속 계획을 한 줄씩 정리하면 생각이 선명해져요.',
+              'afternoon': '신뢰를 쌓는 말 한마디가 분위기를 바꿔요.',
+              'evening': '하루를 돌아보며 스스로를 다독여 주세요.',
+            },
+            'solutions': [
+              '가장 믿을 만한 한 사람에게 진행 중인 생각을 짧게 공유해 보세요.',
+              '떠오른 아이디어 하나를 오늘 안에 할 수 있는 작은 단계로 나눠 적어 보세요.',
+              '오늘 할 일 세 가지만 우선순위대로 정해 끝까지 마무리하세요.',
+            ],
+            'avoid': '확인되지 않은 정보로 누군가를 단정 짓는 일',
+            'luckyTip': '책상 위 물건 하나를 제자리에 두기',
+            'buddy': '서두르기보다 믿음을 쌓는 편이 결국 가장 빠른 길입니다. 제가 든든히 지켜보죠.',
+          },
+        }));
+    await _shoot(tester, PremiumScreen(storage: storage, api: api), 'build/previews/premium.png', 2300);
+    await _shoot(tester, AskScreen(storage: storage, api: api), 'build/previews/ask.png', 900);
+    await _shoot(tester, const PremiumIntroScreen(), 'build/previews/premium_intro.png', 1200);
   });
 }
 

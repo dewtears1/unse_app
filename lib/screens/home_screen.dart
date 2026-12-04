@@ -9,9 +9,11 @@ import '../services/storage.dart';
 import '../theme/decor.dart';
 import '../theme/hanok_theme.dart';
 import '../utils/dates.dart';
+import '../utils/josa.dart';
 import '../widgets/fortune_view.dart';
 import '../widgets/speech_bubble.dart';
 import 'history_screen.dart';
+import 'premium_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -156,7 +158,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 8),
             SpeechBubble(speaker: character.name, text: _speech(profile.nickname)),
-            const SizedBox(height: 22),
+            const SizedBox(height: 14),
+            if (_today != null && !_reading) ...[
+              _PremiumEntry(
+                characterName: character.name,
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => PremiumScreen(storage: _storage))),
+              ),
+              const SizedBox(height: 22),
+            ],
             if (_today != null && !_reading)
               FortuneView(fortune: _today!)
             else
@@ -169,4 +179,50 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
+}
+
+/// 홈에서 AI 깊은 운세로 들어가는 버튼
+class _PremiumEntry extends StatelessWidget {
+  final String characterName;
+  final VoidCallback onTap;
+  const _PremiumEntry({required this.characterName, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              gradient: const LinearGradient(colors: [Hanok.yeonji, Color(0xFF8E2F2C)]),
+              boxShadow: [
+                BoxShadow(color: Hanok.yeonji.withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.auto_awesome_rounded, color: Hanok.hwang),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('AI 깊은 운세 · 고민 상담',
+                          style: TextStyle(
+                              fontFamily: Hanok.serif, fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                      const SizedBox(height: 2),
+                      Text('${josa(characterName, '이', '가')} 사주 × MBTI로 더 깊이 풀어 드려요',
+                          style: const TextStyle(fontSize: 12.5, color: Color(0xFFFBE3D6))),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white),
+              ],
+            ),
+          ),
+        ),
+      );
 }

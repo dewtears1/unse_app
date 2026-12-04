@@ -6,6 +6,7 @@ on:
     paths-ignore:
       - 'art_inbox/**'
       - 'docs/**'
+      - 'server/**'
   workflow_dispatch:
 
 permissions:
