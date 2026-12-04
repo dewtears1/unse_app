@@ -56,7 +56,7 @@ void main() {
     final c = characterFor(mbti, g);
     final img = await _capture(tester, HomeScreen(storage: storage), 1500,
         precache: [
-          for (final p in [CharacterArt.pathFor(c, f.mood), CharacterArt.backgroundFor(c)])
+          for (final p in [CharacterArt.pathFor(c, f.mood), CharacterArt.backgroundFor(c, mood: f.mood)])
             if (p != null) AssetImage(p),
         ]);
     await _storeShot(tester, img, caption, '$out/$name.png', srcTop: scrollTo);
