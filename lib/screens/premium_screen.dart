@@ -121,7 +121,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
             if (_loading)
               const _Thinking()
             else if (_fortune != null)
-              _AiFortuneView(fortune: _fortune!)
+              AiFortuneView(fortune: _fortune!)
             else
               _Fallback(fortune: _localToday(widget.storage, profile), onRetry: _load),
             const SizedBox(height: 22),
@@ -177,9 +177,9 @@ class _Thinking extends StatelessWidget {
       );
 }
 
-class _AiFortuneView extends StatelessWidget {
+class AiFortuneView extends StatelessWidget {
   final AiFortune fortune;
-  const _AiFortuneView({required this.fortune});
+  const AiFortuneView({super.key, required this.fortune});
 
   @override
   Widget build(BuildContext context) {
@@ -741,7 +741,8 @@ class PremiumIntroScreen extends StatelessWidget {
               const SizedBox(height: 14),
               const Text(
                 'AI 풀이를 위해 별명·성별·사주 기둥·MBTI·혈액형·별자리와 오늘의 운세 요약이 서버로 전송돼요. '
-                '이름·연락처 같은 개인정보는 보내지 않아요.',
+                '이름·연락처 같은 개인정보는 보내지 않고, 서버 기록은 7일 뒤 자동으로 지워져요. '
+                '지난 AI 운세는 내 폰에 90일까지 보관돼요.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 11.5, height: 1.5, color: Hanok.muted),
               ),

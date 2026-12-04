@@ -90,4 +90,26 @@ void main() {
     expect(api.remainingAsks, 0);
     await expectLater(api.ask(profile, local, ' '), throwsA(isA<PremiumException>()));
   });
+
+  test('AI 운세 기록: 폰에 최근 90일만, 예전 저장 형식도 이어받음', () async {
+    SharedPreferences.setMockInitialValues({
+      'ai_fortune_v1': '{"date":"2026-01-01","body":{"headline":"예전 것"}}',
+    });
+    var day = DateTime(2026, 2, 1);
+    final api = PremiumApi(await SharedPreferences.getInstance(), transport: (path, body) async {
+      day = day.add(const Duration(days: 1));
+      return (200, {'date': dateKey(day), 'fortune': sampleFortune});
+    });
+    expect(api.aiHistory.single.headline, '예전 것');
+    final local = FortuneEngine.generate(profile, kstNow());
+    for (var i = 0; i < 95; i++) {
+      await api.fetchFortune(profile, local);
+    }
+    final h = api.aiHistory;
+    expect(h.length, PremiumApi.maxAiHistory);
+    expect(h.first.date, dateKey(day)); // 최신순
+    expect(h.any((f) => f.headline == '예전 것'), isFalse); // 가장 오래된 것부터 밀려남
+    await api.deleteAiFortune(h.first.date);
+    expect(api.aiFortuneOf(h.first.date), isNull);
+  });
 }

@@ -12,6 +12,7 @@ import 'package:unse_app/models/fortune.dart';
 import 'package:unse_app/models/profile.dart';
 import 'package:unse_app/theme/decor.dart';
 import 'package:unse_app/screens/gallery_screen.dart';
+import 'package:unse_app/screens/history_screen.dart';
 import 'package:unse_app/screens/home_screen.dart';
 import 'package:unse_app/screens/premium_screen.dart';
 import 'package:unse_app/services/premium_api.dart';
@@ -139,6 +140,7 @@ void main() {
     await _shoot(tester, PremiumScreen(storage: storage, api: api), 'build/previews/premium.png', 2300);
     await _shoot(tester, AskScreen(storage: storage, api: api), 'build/previews/ask.png', 900);
     await _shoot(tester, const PremiumIntroScreen(), 'build/previews/premium_intro.png', 1200);
+    await _shoot(tester, HistoryScreen(storage: storage, api: api), 'build/previews/history_ai.png', 500);
   });
 }
 

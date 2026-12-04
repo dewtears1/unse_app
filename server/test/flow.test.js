@@ -119,3 +119,21 @@ test('키가 틀리면 재시도 없이 ai_auth', async () => {
   assert.equal(r.status, 502);
   assert.equal((await r.json()).error, 'ai_auth');
 });
+
+test('정리: 7일 지난 운세·상담 기록과 90일 지난 통계만 삭제', async () => {
+  const { cleanup } = await import('../src/index.js');
+  const day = 86400000;
+  const now = Date.parse('2026-12-20T03:00:00Z');
+  const k = (d) => new Date(now + 9 * 3600000 - d * day).toISOString().slice(0, 10);
+  for (const d of [0, 6, 7, 30]) {
+    await env.DB.prepare('INSERT INTO fortunes (device_id, date, body, created_at) VALUES (?, ?, ?, ?)').bind(dev, k(d), '{}', 0).run();
+    await env.DB.prepare("INSERT INTO usage (device_id, date, kind, count) VALUES (?, ?, 'ask', 1)").bind(dev, k(d)).run();
+  }
+  for (const d of [0, 89, 90, 200]) {
+    await env.DB.prepare('INSERT INTO daily_total (date, count) VALUES (?, 1)').bind(k(d)).run();
+  }
+  const r = await cleanup(env, now);
+  assert.deepEqual([r.fortunes, r.usage, r.daily_total], [2, 2, 2]);
+  const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM fortunes').bind().first();
+  assert.equal(left.n, 2);
+});

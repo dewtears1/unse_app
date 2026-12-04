@@ -10,6 +10,10 @@ PREMIUM_MODE = "open"     # 결제 연동 전 내부 테스트용. 출시 전 "p
 ASK_LIMIT = "3"
 DAILY_AI_CAP = "3000"
 
+# 매일 18:00 UTC = 03:00 KST 에 오래된 기록 정리
+[triggers]
+crons = ["0 18 * * *"]
+
 [observability]
 enabled = true
 

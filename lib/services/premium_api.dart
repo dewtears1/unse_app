@@ -110,7 +110,9 @@ class PremiumApi {
   static const askLimit = 3;
 
   static const _kDevice = 'device_id';
-  static const _kAiFortune = 'ai_fortune_v1';
+  static const _kAiFortuneOld = 'ai_fortune_v1'; // 예전(오늘 하루치만) 저장 형식
+  static const _kAiHistory = 'ai_history_v1';
+  static const maxAiHistory = 90; // 폰에 남기는 AI 운세 기록 (일)
   static const _kAskLog = 'ask_log_v1';
 
   final SharedPreferences _prefs;
@@ -131,19 +133,54 @@ class PremiumApi {
     return id;
   }
 
-  // ── 오늘의 깊은 운세 ─────────────────
-  AiFortune? get todayFortune {
-    final raw = _prefs.getString(_kAiFortune);
-    if (raw == null) return null;
+  // ── AI 깊은 운세 (폰에 최근 90일 보관) ──
+  List<Map<String, dynamic>> get _aiRaw {
+    final out = <Map<String, dynamic>>[];
     try {
-      final j = jsonDecode(raw) as Map<String, dynamic>;
-      final date = j['date'] as String? ?? '';
-      if (date != dateKey(kstNow())) return null;
-      return AiFortune.fromJson(date, j['body'] as Map<String, dynamic>);
-    } catch (_) {
-      return null;
-    }
+      final raw = _prefs.getString(_kAiHistory);
+      if (raw != null) {
+        for (final e in jsonDecode(raw) as List) {
+          out.add(e as Map<String, dynamic>);
+        }
+      }
+      final old = _prefs.getString(_kAiFortuneOld);
+      if (old != null) {
+        final j = jsonDecode(old) as Map<String, dynamic>;
+        if (!out.any((e) => e['date'] == j['date'])) out.add(j);
+      }
+    } catch (_) {}
+    out.sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
+    return out;
   }
+
+  /// 저장된 AI 운세 전체 (최신순)
+  List<AiFortune> get aiHistory {
+    final out = <AiFortune>[];
+    for (final e in _aiRaw) {
+      try {
+        out.add(AiFortune.fromJson(e['date'] as String, e['body'] as Map<String, dynamic>));
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  AiFortune? aiFortuneOf(String date) {
+    for (final f in aiHistory) {
+      if (f.date == date) return f;
+    }
+    return null;
+  }
+
+  AiFortune? get todayFortune => aiFortuneOf(dateKey(kstNow()));
+
+  Future<void> _saveAi(List<Map<String, dynamic>> list) async {
+    list.sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
+    await _prefs.setString(_kAiHistory, jsonEncode(list.take(maxAiHistory).toList()));
+    await _prefs.remove(_kAiFortuneOld);
+  }
+
+  Future<void> deleteAiFortune(String date) =>
+      _saveAi(_aiRaw.where((e) => e['date'] != date).toList());
 
   Future<AiFortune> fetchFortune(Profile profile, Fortune local) async {
     final cached = todayFortune;
@@ -153,7 +190,10 @@ class PremiumApi {
     if (body is! Map<String, dynamic>) throw const PremiumException('bad_response');
     final date = j['date'] as String? ?? dateKey(kstNow());
     final f = AiFortune.fromJson(date, body);
-    await _prefs.setString(_kAiFortune, jsonEncode({'date': date, 'body': body}));
+    await _saveAi([
+      ..._aiRaw.where((e) => e['date'] != date),
+      {'date': date, 'body': body},
+    ]);
     return f;
   }
 
