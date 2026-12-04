@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/notification_service.dart';
+import '../services/premium_api.dart';
 import '../services/storage.dart';
 import '../theme/decor.dart';
 import '../theme/hanok_theme.dart';
@@ -18,6 +20,15 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late bool _notifyOn = widget.storage.notifyOn;
   late TimeOfDay _notifyTime = widget.storage.notifyTime;
+  String? _deviceId;
+
+  @override
+  void initState() {
+    super.initState();
+    PremiumApi.open().then((api) {
+      if (mounted) setState(() => _deviceId = api.deviceId);
+    });
+  }
 
   Storage get _storage => widget.storage;
 
@@ -116,9 +127,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 22),
+            const SectionTitle('개인정보'),
+            HanjiCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.fingerprint_rounded, color: Hanok.yeonji),
+                title: const Text('기기 번호'),
+                subtitle: Text(_deviceId ?? '…',
+                    style: const TextStyle(fontSize: 12, letterSpacing: 0.3, color: Hanok.muted)),
+                trailing: const Icon(Icons.copy_rounded, size: 20),
+                onTap: _deviceId == null
+                    ? null
+                    : () async {
+                        await Clipboard.setData(ClipboardData(text: _deviceId!));
+                        if (mounted) _toast('기기 번호를 복사했어요. 서버 기록 삭제를 요청할 때 함께 보내 주세요.');
+                      },
+              ),
+            ),
             const SizedBox(height: 28),
             const Text(
-              '운세는 인터넷 연결 없이 이 휴대폰 안에서 만들어져요. 입력한 정보는 휴대폰 밖으로 보내지 않아요.',
+              '기본 운세는 인터넷 없이 이 휴대폰 안에서 만들어져요. AI 깊은 운세·고민 상담을 쓸 때만 '
+              '필요한 정보가 서버로 전송되고, 서버 기록은 7일 뒤 자동으로 지워져요.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Hanok.muted, fontSize: 12.5, height: 1.6),
             ),

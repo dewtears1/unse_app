@@ -3,7 +3,7 @@
 // POST /v1/fortune  오늘의 AI 심층 운세 (기기·날짜별 1번 생성 후 저장)
 // POST /v1/ask      고민 상담 (기기당 하루 ASK_LIMIT번)
 // GET  /health      상태 확인
-// 매일 03:00(KST) 정리: AI 운세·상담 기록 7일, 하루 호출 통계 90일 보관 후 삭제
+// 매일 03:00(KST) 정리: AI 운세·상담 기록 7일, 하루 호출 통계 90일, 끝난 구독 정보 30일 보관 후 삭제
 //
 // 비밀값(ANTHROPIC_API_KEY)은 서버에만 있고 앱에는 없습니다.
 // 실패하면 앱은 자기 자체 운세를 보여주므로, 서버는 오류를 숨기지 않고 코드로 알려줍니다.
@@ -46,6 +46,7 @@ export default {
 
 export const KEEP_DAYS = 7; // AI 운세·상담 횟수 (주간 리포트에 필요한 만큼)
 export const KEEP_STATS_DAYS = 90; // 하루 전체 호출 수 통계
+export const KEEP_SUB_DAYS = 30; // 구독이 끝난 뒤 구독 확인 정보 (환불·문의 대응)
 
 /** 보관 기간이 지난 기록을 지웁니다. 날짜는 KST 'YYYY-MM-DD' 문자열이라 문자열 비교로 충분해요. */
 export async function cleanup(env, now = Date.now()) {
@@ -54,8 +55,10 @@ export async function cleanup(env, now = Date.now()) {
   const f = await env.DB.prepare('DELETE FROM fortunes WHERE date <= ?').bind(cut).run();
   const u = await env.DB.prepare('DELETE FROM usage WHERE date <= ?').bind(cut).run();
   const d = await env.DB.prepare('DELETE FROM daily_total WHERE date <= ?').bind(statsCut).run();
+  const s = await env.DB.prepare('DELETE FROM subscriptions WHERE expires_at < ?')
+    .bind(now - KEEP_SUB_DAYS * 86400000).run();
   const n = (r) => r?.meta?.changes ?? r?.changes ?? 0;
-  return { before: cut, fortunes: n(f), usage: n(u), daily_total: n(d) };
+  return { before: cut, fortunes: n(f), usage: n(u), daily_total: n(d), subscriptions: n(s) };
 }
 
 // ───────────────────── 핸들러 ─────────────────────

@@ -132,8 +132,12 @@ test('정리: 7일 지난 운세·상담 기록과 90일 지난 통계만 삭제
   for (const d of [0, 89, 90, 200]) {
     await env.DB.prepare('INSERT INTO daily_total (date, count) VALUES (?, 1)').bind(k(d)).run();
   }
+  for (const d of [-10, 29, 31]) {
+    await env.DB.prepare('INSERT INTO subscriptions (device_id, purchase_token, product_id, expires_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+      .bind('dev_' + d + '_xxxxxxxxxxxx', 't', 'p', now - d * day, now).run();
+  }
   const r = await cleanup(env, now);
-  assert.deepEqual([r.fortunes, r.usage, r.daily_total], [2, 2, 2]);
+  assert.deepEqual([r.fortunes, r.usage, r.daily_total, r.subscriptions], [2, 2, 2, 1]);
   const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM fortunes').bind().first();
   assert.equal(left.n, 2);
 });
