@@ -107,11 +107,11 @@ jobs:
           exit 1
 
       # 휴대폰에서 바로 받을 수 있도록 Release에 APK를 올립니다.
-      # main = 무료 버전(build-N) · premium = 유료 개발판(premium-build-N, 미리보기) · 태그 = 백업 릴리스
+      # main = 무료 버전(build-N) · premium = 유료 개발판(premium-build-N, 미리보기) · free-* 브랜치 = 무료 백업
       - name: Release name
         id: rel
         run: |
-          if [ "${{ github.ref_type }}" = "tag" ]; then
+          if [[ "${{ github.ref_name }}" == free-* ]]; then
             echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
             echo "name=무료 버전 백업 ${{ github.ref_name }}" >> $GITHUB_OUTPUT
             echo "pre=false" >> $GITHUB_OUTPUT
