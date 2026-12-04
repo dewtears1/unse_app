@@ -21,7 +21,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
       - uses: subosito/flutter-action@v2
         with:
@@ -72,8 +71,14 @@ jobs:
           fi
 
       # 최신 휴대폰용(arm64) APK를 따로 만들어 용량을 줄임 + 모든 기기용도 함께
-      - run: flutter build apk --release --split-per-abi
-      - run: flutter build apk --release
+      # Maven 서버가 가끔 429(요청 과다)를 돌려주므로 실패하면 잠시 후 다시 시도
+      - name: Build APKs
+        run: |
+          for i in 1 2 3; do
+            flutter build apk --release --split-per-abi && flutter build apk --release && exit 0
+            echo "빌드 실패, 60초 후 다시 시도 ($i/3)"; sleep 60
+          done
+          exit 1
 
       # 휴대폰에서 바로 받을 수 있도록 Release에 APK를 올립니다.
       - name: Publish APK to Releases
